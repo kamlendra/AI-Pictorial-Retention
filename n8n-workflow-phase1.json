@@ -1,0 +1,78 @@
+{
+  "name": "AI Pictorial Retention - Phase 1",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Pictorial Retention",
+        "formDescription": "Paste a YouTube video URL to generate pictorial learning notes.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "YouTube video URL",
+              "fieldName": "video_url",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Additional instructions (optional)",
+              "fieldName": "custom_prompt",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a0b1c2d3-e4f5-4a6b-8c9d-000000000001",
+      "name": "Submit YouTube Video",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        300
+      ],
+      "webhookId": "ai-pictorial-retention-phase1-form"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/process",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ video_url: $json.video_url, custom_prompt: $json.custom_prompt || '', language: 'en' }) }}",
+        "options": {
+          "timeout": 900000
+        }
+      },
+      "id": "a0b1c2d3-e4f5-4a6b-8c9d-000000000002",
+      "name": "Process Video with Python",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Submit YouTube Video": {
+      "main": [
+        [
+          {
+            "node": "Process Video with Python",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a0b1c2d3-e4f5-4a6b-8c9d-000000000003",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
