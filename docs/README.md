@@ -28,6 +28,7 @@ The implementation does not yet use `Prompt.md` as its generation prompt, create
 - [Decision register](DECISIONS.md)
 - [Open questions](OPEN_QUESTIONS.md)
 - [Implementation progress](PROGRESS.md)
+- [Local restart and first transcript runbook](LOCAL_RUNBOOK.md)
 - [Repository instructions for coding agents](../AGENTS.md)
 
 ## Existing project files
