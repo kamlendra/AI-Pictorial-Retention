@@ -34,7 +34,7 @@ The user currently follows a repeatable manual process: select a video from the 
 
 ### Current prototype requirements evidenced in code
 
-- FR-01 Accept YouTube video URL, optional additional prompt, and language.
+- FR-01 Accept YouTube video URL, optional additional prompt, and language through a JSON HTTP request. The n8n workflow now exposes a POST webhook, so video submission can be scripted without entering the n8n form.
 - FR-02 Validate supported YouTube URL forms and 11-character video ID.
 - FR-03 Retrieve captions for requested language, with English fallback.
 - FR-04 Generate structured learning content via configured Ollama endpoint/model.

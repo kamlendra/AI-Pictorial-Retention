@@ -19,7 +19,7 @@
 - `GET /health`: returns service status and configured model name.
 - `POST /process`: JSON body `{video_url, custom_prompt?, language?}`; returns status, video ID/title, transcript character count, truncation flag, file paths, and generated learning material.
 - Ollama: `POST {OLLAMA_BASE_URL}/api/chat`, model configured by `OLLAMA_MODEL`, JSON response format, non-streaming, timeout 900 seconds.
-- n8n form: required video URL and optional additional instructions; currently sends language `en`.
+- n8n webhook: accepts `POST /webhook/ai-pictorial-retention-phase1` with JSON `{video_url, custom_prompt?, language?}`; returns the final HTTP Request node output after execution.
 
 ### Data flow and behavior
 

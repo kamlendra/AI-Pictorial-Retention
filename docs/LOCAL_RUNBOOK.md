@@ -27,7 +27,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Expected: the `ai-learning-n8n` service is running and port 5678 is published. To inspect startup logs:
+Expected: the `ai-learning-n8n` service is running and port 5678 is available on this computer only. The Compose port binding keeps the local webhook off other network interfaces. To inspect startup logs:
 
 ```powershell
 docker compose logs --tail 100 n8n
@@ -65,26 +65,35 @@ Expected: a JSON response with `status: ok`. If dependencies or `.venv` are miss
 
 ## First n8n run
 
-The checked-in `n8n-workflow-phase1.json` contains a form trigger followed by an HTTP Request to `http://host.docker.internal:8000/process`. The workflow is marked inactive in its JSON. The history says it was previously imported, but current n8n state has not been checked.
-
-The workflow handles the complete task in one run: it fetches captions, asks Ollama to generate learning notes, and saves Markdown, HTML, and JSON files. There is no separate transcript step to run.
+Use the “AI Pictorial Retention - Phase 1” workflow. It now accepts a JSON `POST` request at the n8n webhook. Each request runs the complete process: fetch captions, generate learning notes with Ollama, and save Markdown, HTML, and JSON files. You do not need to enter each URL in an n8n form.
 
 ### One-time workflow preparation
 
-1. In the n8n instance, check whether “AI Pictorial Retention - Phase 1” is already present. Avoid importing a duplicate.
-2. If it is missing, import `n8n-workflow-phase1.json` and save it.
-3. Use the Form Trigger's test form/listen mode as supported by the installed n8n version. The JSON currently marks the workflow inactive; do not assume the production form URL is active.
-4. Confirm the HTTP Request node targets `http://host.docker.internal:8000/process` and passes `video_url`, optional `custom_prompt`, and `language`.
-5. Keep the FastAPI and Ollama processes available before submitting.
+1. Sign in to n8n and open “AI Pictorial Retention - Phase 1”. If it is not listed, import `n8n-workflow-phase1.json` and save it.
+2. Activate the workflow once in n8n so its production webhook is available. This is a one-time setup step; each later video can be submitted without opening the n8n UI.
+3. Keep the FastAPI and Ollama processes available while requests run.
 
-### First submission
+### Submit a video from PowerShell
 
-1. Choose a short public YouTube video with captions available. Prefer a video from the user's “AI Agents Explained” playlist; the exact video URL is not recorded as a confirmed choice.
-2. Submit its URL in the n8n form. Optional custom instructions can be left empty for the first smoke run.
-3. Wait for the HTTP Request node to finish; local model generation may take several minutes.
-4. Inspect the execution result. A successful response should say `completed`, include the video ID, and report Markdown, HTML, and JSON paths.
-5. Check that corresponding files appeared under `output/` and review the JSON `source` metadata and generated notes. Do not treat model output quality as validated just because the request succeeded.
-6. Record the observed outcome and any errors in `docs/PROGRESS.md` after the run.
+Run this in PowerShell after activation, replacing the example URL with a captioned video URL:
+
+```powershell
+$requestBody = @{
+  video_url = "https://www.youtube.com/watch?v=VIDEO_ID"
+  custom_prompt = ""
+  language = "en"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri "http://localhost:5678/webhook/ai-pictorial-retention-phase1" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body $requestBody
+```
+
+The webhook waits for the workflow to finish and returns the FastAPI result. Local model generation may take several minutes. A successful result should report `completed`, the video ID, and Markdown, HTML, and JSON paths. Check that files appeared under `output/`, then record the outcome and any errors in `docs/PROGRESS.md`. A successful request confirms the processing path ran; it does not by itself validate the notes' factual quality.
+
+The workflow JSON is a definition file; n8n does not run it merely because the file is in the repository. Import it once and activate the workflow. After that, submitting the request body from a script does not require using the n8n form or opening its UI.
 
 ## Stop the components
 

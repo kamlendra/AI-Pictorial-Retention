@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  U[User submits video URL and optional prompt] --> F[n8n Form Trigger]
+  U[PowerShell or script sends JSON URL and optional prompt] --> F[n8n POST Webhook]
   F --> H[n8n HTTP Request]
   H -->|JSON over host.docker.internal| API[FastAPI POST /process]
   API --> V[Validate URL and video ID]

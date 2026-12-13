@@ -5,7 +5,7 @@
 - [x] FastAPI application with `GET /health` and `POST /process` is present in `app/main.py`.
 - [x] Request accepts video URL, optional custom prompt, and language.
 - [x] YouTube URL parsing, caption retrieval, Ollama request, top-level JSON key check, rendering, and file writes are implemented in code.
-- [x] n8n JSON defines a form trigger connected to an HTTP request for FastAPI.
+- [x] n8n JSON defines a POST webhook connected to an HTTP request for FastAPI; workflow activation and runtime execution remain unverified.
 - [x] Docker Compose defines n8n with persistent named volume.
 - [x] Root README contains local setup and troubleshooting instructions.
 - [x] `Prompt.md` contains the user's detailed learning and OneNote presentation requirements.
@@ -22,7 +22,7 @@
 
 | Capability | Status | Evidence / limit |
 |---|---|---|
-| URL form → API request | Implemented in workflow JSON; inactive and runtime unverified | `n8n-workflow-phase1.json` |
+| JSON webhook → API request | Implemented in workflow JSON; activation and runtime unverified | `n8n-workflow-phase1.json` |
 | Automatic captions | Implemented, unverified at runtime | `fetch_transcript` |
 | Manual Glasp transcript fallback | Not implemented | No transcript field in request/form |
 | Ollama structured notes | Implemented in basic form; not prompt-aligned or evaluated | One system/user prompt in `app/main.py`; only top-level keys checked |
